@@ -36,10 +36,21 @@ try {
   const { result, ms } = await s.call('search_jobs', { query, limit: 6 });
   demo.jobs = {
     query, ms, total: result.meta?.total ?? result.jobs.length,
-    jobs: result.jobs.map(({ title, company, location, deadline, source, source_url }) => ({ title, company: company || '', location: location || '', deadline: deadline || '', source: source || '', url: source_url || '' })),
+    jobs: result.jobs.map(({ id, title, company, location, deadline, source, source_url }) => ({ title, company: company || '', location: location || '', deadline: deadline || '', source: source || '', url: id ? `https://jobs.engdawood.com/jobs/${encodeURIComponent(id)}` : (source_url || '') })),
   };
   console.log(`[demo] jobs: ${demo.jobs.jobs.length} in ${ms}ms`);
 } catch (e) { console.warn('[demo] jobs failed, keeping last capture:', e.message); }
+
+try {
+  const s = await mcpSession('https://mcp.saudi-jobs.engdawood.com/mcp');
+  const query = 'engineer';
+  const { result, ms } = await s.call('search_jobs', { query, limit: 6 });
+  demo.saudi = {
+    query, ms, total: result.total ?? result.jobs.length,
+    jobs: result.jobs.map((j) => ({ title: j.title, company: j.company || '', location: j.city || j.location_raw || '', source: j.board || '', url: j.apply_url || j.url || '' })),
+  };
+  console.log(`[demo] saudi: ${demo.saudi.jobs.length} in ${ms}ms`);
+} catch (e) { console.warn('[demo] saudi failed, keeping last capture:', e.message); }
 
 // The downloader MCP needs a shared secret. It is read from the build environment (a repo secret),
 // used only here, and never written to the page: the site only ever sees the captured platform list.

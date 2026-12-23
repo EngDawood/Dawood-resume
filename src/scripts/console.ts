@@ -10,10 +10,11 @@ type Story = { title: string; style: string; preview_url: string };
 const PAPERS = new McpClient('https://paper-search-mcp.engdawood.com/mcp', false);
 const STORY = new McpClient('https://storyset-mcp.engdawood.com/mcp', true);
 const JOBS = new McpClient('https://jobs.engdawood.com/mcp', false);
-type Tab = 'papers' | 'storyset' | 'jobs' | 'downloader';
-type Job = { title: string; company?: string | null; location?: string | null; deadline?: string | null; source?: string; source_url?: string | null };
-const HOSTS: Record<Tab, string> = { papers: 'paper-search-mcp.engdawood.com', storyset: 'storyset-mcp.engdawood.com', jobs: 'jobs.engdawood.com', downloader: 'dl.engdawood.com' };
-const REPOS: Record<Tab, string> = { papers: 'https://github.com/EngDawood/paper-search-mcp-server', storyset: 'https://github.com/EngDawood/MCP-STORYSET', jobs: 'https://t.me/hr_yemen', downloader: 'https://github.com/EngDawood/download-media' };
+const SAUDI = new McpClient('https://mcp.saudi-jobs.engdawood.com/mcp', false);
+type Tab = 'papers' | 'storyset' | 'jobs' | 'saudi' | 'downloader';
+type Job = { id?: string; title: string; company?: string | null; location?: string | null; deadline?: string | null; source?: string; source_url?: string | null };
+const HOSTS: Record<Tab, string> = { papers: 'paper-search-mcp.engdawood.com', storyset: 'storyset-mcp.engdawood.com', jobs: 'jobs.engdawood.com', saudi: 'mcp.saudi-jobs.engdawood.com', downloader: 'dl.engdawood.com' };
+const REPOS: Record<Tab, string> = { papers: 'https://github.com/EngDawood/paper-search-mcp-server', storyset: 'https://github.com/EngDawood/MCP-STORYSET', jobs: 'https://t.me/hr_yemen', saudi: 'https://github.com/EngDawood/Saudi-jobs', downloader: 'https://github.com/EngDawood/download-media' };
 
 // Sources disagree on author shape: OpenReview sometimes sends {fullname, username} objects.
 const authorName = (a: Author) => (typeof a === 'string' ? a : a?.fullname || a?.name || a?.username?.replace(/^~|\d+$/g, '').replace(/_/g, ' ') || '');
@@ -58,6 +59,7 @@ export function initConsole() {
     if (focus) t.focus();
     if (key === 'storyset' && !storyLoaded) { storyLoaded = true; runStory(storyInput.value); }
     if (key === 'jobs' && !jobsLoaded) { jobsLoaded = true; runJobs(jobsInput.value); }
+    if (key === 'saudi' && !saudiLoaded) { saudiLoaded = true; runSaudi(saudiInput.value); }
     if (key === 'downloader') setStatus('idle', S.dlNote);
   };
   tabs.forEach((t, i) => {
@@ -226,7 +228,7 @@ export function initConsole() {
       jTotal.textContent = (result.meta?.total ?? jobs.length).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US');
       if (!jobs.length) jResults.replaceChildren(el('li', { className: 'r-empty' }, S.empty));
       else jResults.replaceChildren(...jobs.map((j) => el('li', {},
-        el('a', { className: 'r-title', href: j.source_url || '#', target: '_blank', rel: 'noopener', dir: 'auto' }, j.title),
+        el('a', { className: 'r-title', href: j.id ? `https://jobs.engdawood.com/jobs/${encodeURIComponent(j.id)}` : (j.source_url || '#'), target: '_blank', rel: 'noopener', dir: 'auto' }, j.title),
         el('span', { className: 'r-meta', dir: 'auto' }, [j.company, j.location, j.deadline && `${S.deadline} ${j.deadline}`].filter(Boolean).join(' · ')),
         el('span', { className: 'r-src', dir: 'ltr' }, j.source || ''))));
       setStatus('ok', `${S.live} ${fmtSec(ms)}`);
@@ -239,6 +241,43 @@ export function initConsole() {
   }
   jForm.addEventListener('submit', (e) => { e.preventDefault(); runJobs(jobsInput.value); });
   jForm.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => { jobsInput.value = b.dataset.q!; runJobs(b.dataset.q!); }));
+
+  /* ---------- saudi jobs ---------- */
+  const saForm = root.querySelector<HTMLFormElement>('[data-form="saudi"]')!;
+  const saudiInput = saForm.querySelector<HTMLInputElement>('input')!;
+  const saReq = root.querySelector<HTMLElement>('#panel-saudi [data-req]')!;
+  const saResults = root.querySelector<HTMLElement>('[data-saudi-results]')!;
+  const saTotal = root.querySelector<HTMLElement>('[data-saudi-total]')!;
+  let saudiLoaded = false, busySaudi = false;
+  type SaudiJob = { title: string; company?: string | null; city?: string | null; location_raw?: string | null; board?: string; url?: string | null; apply_url?: string | null };
+
+  async function runSaudi(query: string) {
+    query = query.trim();
+    if (!query || busySaudi) return;
+    busySaudi = true;
+    const args = { query, limit: 6 };
+    saReq.innerHTML = highlightJson(SAUDI.describe('search_jobs', args));
+    root.querySelector('#panel-saudi')!.classList.add('busy');
+    setStatus('busy', S.loading);
+    try {
+      const { result, ms } = await SAUDI.call<{ jobs: SaudiJob[]; total?: number }>('search_jobs', args);
+      const jobs = result.jobs || [];
+      saTotal.textContent = (result.total ?? jobs.length).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US');
+      if (!jobs.length) saResults.replaceChildren(el('li', { className: 'r-empty' }, S.empty));
+      else saResults.replaceChildren(...jobs.map((j) => el('li', {},
+        el('a', { className: 'r-title', href: j.apply_url || j.url || '#', target: '_blank', rel: 'noopener', dir: 'auto' }, j.title),
+        el('span', { className: 'r-meta', dir: 'auto' }, [j.company, j.city || j.location_raw].filter(Boolean).join(' · ')),
+        el('span', { className: 'r-src', dir: 'ltr' }, j.board || ''))));
+      setStatus('ok', `${S.live} ${fmtSec(ms)}`);
+    } catch {
+      setStatus('fail', S.failed);
+    } finally {
+      busySaudi = false;
+      root.querySelector('#panel-saudi')!.classList.remove('busy');
+    }
+  }
+  saForm.addEventListener('submit', (e) => { e.preventDefault(); runSaudi(saudiInput.value); });
+  saForm.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => { saudiInput.value = b.dataset.q!; runSaudi(b.dataset.q!); }));
 
   /* ---------- first live call when the console comes into view ---------- */
   setStatus('idle', `${S.saved} ${saved}`);

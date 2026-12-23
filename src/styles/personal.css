@@ -19,7 +19,7 @@
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --bg: #0d0e11;
+  --bg: #000000;
   --surface: #15171c;
   --surface-2: #1c1f25;
   --fg: #ebebe7;
@@ -29,7 +29,7 @@
   --line-2: rgb(235 235 231 / .15);
   --accent: #7d9cff;
   --accent-soft: rgb(125 156 255 / .13);
-  --accent-ink: #0d0e11;
+  --accent-ink: #000000;
   --ok: #3ccf8e;
   --err: #ff7a66;
   --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 16px 40px -16px rgb(0 0 0 / .6);

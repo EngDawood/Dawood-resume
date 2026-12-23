@@ -204,56 +204,56 @@
   "updatedAt": "2026-10-07",
   "jobs": {
     "query": "engineer",
-    "ms": 134,
-    "total": 131,
+    "ms": 0,
+    "total": 199,
     "jobs": [
       {
-        "title": "WASH officer WHO Aden P3 NORCAP",
-        "company": "Norwegian Refugee Council",
+        "title": "District Coordinator",
+        "company": "SSFD",
+        "location": "Hajjah",
+        "deadline": "2027-01-02",
+        "source": "yemenhr",
+        "url": "https://jobs.engdawood.com/jobs/yemenhr-district-coordinator-ssfd-hajjah-92669ace"
+      },
+      {
+        "title": "Project Manager",
+        "company": "Al-Twasul",
+        "location": "Ma'rib",
+        "deadline": "2027-01-02",
+        "source": "yemenhr",
+        "url": "https://jobs.engdawood.com/jobs/yemenhr-project-manager-al-twasul-marib-02859383"
+      },
+      {
+        "title": "WASH Project Engineer",
+        "company": "SSFD",
+        "location": "Hajjah",
+        "deadline": "2027-01-02",
+        "source": "yemenhr",
+        "url": "https://jobs.engdawood.com/jobs/yemenhr-wash-project-engineer-ssfd-hajjah-46f46921"
+      },
+      {
+        "title": "WASH Assistant",
+        "company": "SSFD",
+        "location": "Hajjah",
+        "deadline": "2027-01-02",
+        "source": "yemenhr",
+        "url": "https://jobs.engdawood.com/jobs/yemenhr-wash-assistant-ssfd-hajjah-201426e9"
+      },
+      {
+        "title": "Project Manager",
+        "company": "SSFD",
+        "location": "Hajjah",
+        "deadline": "2027-01-02",
+        "source": "yemenhr",
+        "url": "https://jobs.engdawood.com/jobs/yemenhr-project-manager-ssfd-hajjah-ac876587"
+      },
+      {
+        "title": "Senior Communications and Media Officer (Maternity cover) (INT11974)",
+        "company": "Oxfam International",
         "location": "Aden",
-        "deadline": "2026-10-12",
+        "deadline": "2027-01-05",
         "source": "unjobnet",
-        "url": "https://www.unjobnet.org/jobs/detail/nrc-wash-officer-who-aden-p3-norcap-89491881"
-      },
-      {
-        "title": "Full Stack - AI Developer",
-        "company": "Smart Life",
-        "location": "Sana'a",
-        "deadline": "2026-10-31",
-        "source": "yemenhr",
-        "url": "https://yemenhr.com/jobs/full-stack-ai-developer-smart-life-sanaa-b750a6e5"
-      },
-      {
-        "title": "Backend Developer",
-        "company": "Confidential",
-        "location": "Sana'a",
-        "deadline": "2026-10-12",
-        "source": "yemenhr",
-        "url": "https://yemenhr.com/jobs/backend-developer-confidential-sanaa-7eddee26"
-      },
-      {
-        "title": "Shelter and WaSH Officer Yemen Hodeidah (National)",
-        "company": "Norwegian Refugee Council",
-        "location": "Al Hudaydah",
-        "deadline": "2026-10-12",
-        "source": "unjobnet",
-        "url": "https://www.unjobnet.org/jobs/detail/nrc-shelter-and-wash-officer-yemen-hodeidah-national-89287759"
-      },
-      {
-        "title": "Shelter and WaSH Technical Assistant Yemen Hodeidah (National)",
-        "company": "Norwegian Refugee Council",
-        "location": "Al Hudaydah",
-        "deadline": "2026-10-12",
-        "source": "unjobnet",
-        "url": "https://www.unjobnet.org/jobs/detail/nrc-shelter-and-wash-technical-assistant-yemen-hodeidah-national-89287760"
-      },
-      {
-        "title": "Shelter and WASH Officer",
-        "company": "NRC",
-        "location": "Hodiedah",
-        "deadline": "2026-10-12",
-        "source": "yemenhr",
-        "url": "https://yemenhr.com/jobs/shelter-and-wash-officer-nrc-hodiedah-e06fc4d1"
+        "url": "https://jobs.engdawood.com/jobs/unjobnet-91735919"
       }
     ]
   },
@@ -273,6 +273,55 @@
       "MediaFire",
       "CapCut",
       "SnackVideo"
+    ]
+  },
+  "saudi": {
+    "query": "engineer",
+    "ms": 0,
+    "total": 667,
+    "jobs": [
+      {
+        "title": "شركة سابك توفر وظائف أمنية وهندسية لحملة الثانوية فأعلى في الجبيل",
+        "company": "سابك",
+        "location": "Jubail",
+        "source": "jadarat.news",
+        "url": "https://www.linkedin.com/jobs/search/?f_C=165806&geoId=100459316"
+      },
+      {
+        "title": "مجموعة الفنار تعلن عن فرص عمل لحملة الثانوية العامة فما فوق في مناطق متعددة بالمملكة",
+        "company": "مجموعة الفنار",
+        "location": "",
+        "source": "jadarat.news",
+        "url": "https://jobs.alfanar.com/alfanar/go/All-Openings/4442101"
+      },
+      {
+        "title": "شركة أكوا باور تعلن عن فرص عمل متنوعة لحملة الدبلوم فما فوق في عدة مناطق بالمملكة",
+        "company": "أكوا باور",
+        "location": "",
+        "source": "jadarat.news",
+        "url": "https://www.linkedin.com/jobs/search/?f_C=402762&geoId=100459316"
+      },
+      {
+        "title": "منصة سلة تعلن عن وظائف شاغرة لحملة البكالوريوس في عدة تخصصات",
+        "company": "منصة سلة",
+        "location": "",
+        "source": "jadarat.news",
+        "url": "https://www.linkedin.com/jobs/search/?f_C=18652636&geoId=100459316"
+      },
+      {
+        "title": "مجموعة سدر تعلن عن وظائف متنوعة لمختلف المؤهلات في الجبيل",
+        "company": "مجموعة سدر",
+        "location": "Jubail",
+        "source": "jadarat.news",
+        "url": "https://jobs.seder.sa"
+      },
+      {
+        "title": "شركة السعودية للخرسانة تعلن عن وظائف شاغرة في عدة مناطق بالمملكة",
+        "company": "السعودية للخرسانة",
+        "location": "",
+        "source": "jadarat.news",
+        "url": "https://saudireadymix.com/ar/join-us/"
+      }
     ]
   }
 }
