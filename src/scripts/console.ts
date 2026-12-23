@@ -40,10 +40,19 @@ export function initConsole() {
   const host = root.querySelector<HTMLElement>('[data-host]')!;
   const repo = root.querySelector<HTMLAnchorElement>('[data-repo]')!;
   const fmtSec = (ms: number) => `${(ms / 1000).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US', { maximumFractionDigits: 2 })} ${S.sec}`;
-  const setStatus = (kind: 'idle' | 'busy' | 'ok' | 'fail', text: string) => {
+  // Each tab keeps its own status, so that a slow answer of one server never shows under another
+  type Status = { kind: 'idle' | 'busy' | 'ok' | 'fail'; text: string };
+  const statuses: Partial<Record<Tab, Status>> = {};
+  let openTab: Tab = 'papers';
+  const showStatus = () => {
+    const { kind, text } = statuses[openTab] ?? { kind: 'idle', text: `${S.saved} ${saved}` };
     status.textContent = text;
     root.dataset.state = kind;
     dot.dataset.state = kind;
+  };
+  const setStatus = (tab: Tab, kind: Status['kind'], text: string) => {
+    statuses[tab] = { kind, text };
+    if (tab === openTab) showStatus();
   };
 
   /* ---------- tabs ---------- */
@@ -56,6 +65,8 @@ export function initConsole() {
       root.querySelector<HTMLElement>(`#${x.getAttribute('aria-controls')}`)!.hidden = !on;
     }
     const key = t.dataset.tab as Tab;
+    openTab = key;
+    showStatus();
     host.textContent = HOSTS[key];
     repo.href = REPOS[key];
     repo.hidden = !REPOS[key];
@@ -66,7 +77,7 @@ export function initConsole() {
     row.scrollBy({ left: t.getBoundingClientRect().left + t.offsetWidth / 2 - row.getBoundingClientRect().left - row.clientWidth / 2, behavior: 'smooth' });
     if (key === 'storyset' && !storyLoaded) { storyLoaded = true; runStory(storyInput.value); }
     if (key === 'jobs' || key === 'saudi') openJobs[key]();
-    if (key === 'downloader') setStatus('idle', S.dlNote);
+    if (key === 'downloader') setStatus('downloader', 'idle', S.dlNote);
   };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(t));
@@ -119,14 +130,14 @@ export function initConsole() {
     const args = { query, sources: paperSources, max_results_per_source: 3 };
     pReq.innerHTML = highlightJson(PAPERS.describe('search_papers', args));
     root.querySelector('#panel-papers')!.classList.add('busy');
-    setStatus('busy', S.loading);
+    setStatus('papers', 'busy', S.loading);
     try {
       const { result, ms } = await PAPERS.call<PaperResult>('search_papers', args);
       renderSources(result.sources);
       renderPapers(result.papers);
-      setStatus('ok', `${S.live} ${fmtSec(ms)}`);
+      setStatus('papers', 'ok', `${S.live} ${fmtSec(ms)}`);
     } catch {
-      setStatus('fail', S.failed);
+      setStatus('papers', 'fail', S.failed);
     } finally {
       busyPapers = false;
       root.querySelector('#panel-papers')!.classList.remove('busy');
@@ -159,11 +170,11 @@ export function initConsole() {
     busyStory = true;
     const args = { query, limit: 6 };
     sReq.innerHTML = highlightJson(STORY.describe('search', args));
-    setStatus('busy', S.loading);
+    setStatus('storyset', 'busy', S.loading);
     try {
       const { result, ms } = await STORY.call<{ results: Story[] }>('search', args);
       const items = result.results || [];
-      if (!items.length) { grid.replaceChildren(el('li', { className: 'r-empty' }, S.empty)); setStatus('ok', `${S.live} ${fmtSec(ms)}`); return; }
+      if (!items.length) { grid.replaceChildren(el('li', { className: 'r-empty' }, S.empty)); setStatus('storyset', 'ok', `${S.live} ${fmtSec(ms)}`); return; }
       grid.replaceChildren(...items.map((r, i) => {
         const img = el('img', { src: r.preview_url, alt: `${r.title} (${r.style})`, loading: 'lazy', width: 160, height: 120 });
         const btn = el('button', { type: 'button', className: `c-thumb${i === 0 ? ' on' : ''}` }, img);
@@ -173,9 +184,9 @@ export function initConsole() {
       }));
       bindThumbs();
       pick(grid.querySelector<HTMLButtonElement>('.c-thumb')!);
-      setStatus('ok', `${S.live} ${fmtSec(ms)}`);
+      setStatus('storyset', 'ok', `${S.live} ${fmtSec(ms)}`);
     } catch {
-      setStatus('fail', S.failed);
+      setStatus('storyset', 'fail', S.failed);
     } finally { busyStory = false; }
   }
   sForm.addEventListener('submit', (e) => { e.preventDefault(); runStory(storyInput.value); });
@@ -191,7 +202,7 @@ export function initConsole() {
     busyStory = true;
     root.querySelectorAll('.sw').forEach((x) => x.classList.toggle('on', x === sw));
     const source = current.startsWith('https://stories.freepiklabs.com') ? current : decodeURIComponent(new URL(current).searchParams.get('src') || '');
-    setStatus('busy', S.loading);
+    setStatus('storyset', 'busy', S.loading);
     const t0 = performance.now();
     try {
       let main = palettes.get(source);
@@ -206,9 +217,9 @@ export function initConsole() {
       const { result } = await STORY.call<{ url: string }>('recolor_svg', args);
       big.src = result.url;
       current = result.url;
-      setStatus('ok', `${S.live} ${fmtSec(Math.round(performance.now() - t0))}`);
+      setStatus('storyset', 'ok', `${S.live} ${fmtSec(Math.round(performance.now() - t0))}`);
     } catch {
-      setStatus('fail', S.recolorFailed);
+      setStatus('storyset', 'fail', S.recolorFailed);
     } finally { busyStory = false; }
   }));
 
@@ -228,7 +239,7 @@ export function initConsole() {
       const args = { query, limit: 6 };
       panel.querySelector('[data-req]')!.innerHTML = highlightJson(client.describe('search_jobs', args));
       panel.classList.add('busy');
-      setStatus('busy', S.loading);
+      setStatus(key, 'busy', S.loading);
       try {
         const { result, ms } = await client.call('search_jobs', args);
         const { total, jobs } = read(result);
@@ -238,9 +249,9 @@ export function initConsole() {
           el('a', { className: 'r-title', href: j.href, target: '_blank', rel: 'noopener', dir: 'auto' }, j.title),
           el('span', { className: 'r-meta', dir: 'auto' }, [j.company, j.place, j.deadline && `${S.deadline} ${j.deadline}`].filter(Boolean).join(' · ')),
           ...(j.source ? [el('span', { className: 'r-src', dir: 'ltr' }, j.source)] : []))));
-        setStatus('ok', `${S.live} ${fmtSec(ms)}`);
+        setStatus(key, 'ok', `${S.live} ${fmtSec(ms)}`);
       } catch {
-        setStatus('fail', S.failed);
+        setStatus(key, 'fail', S.failed);
       } finally {
         busy = false;
         panel.classList.remove('busy');
@@ -262,7 +273,7 @@ export function initConsole() {
   };
 
   /* ---------- first live call when the console comes into view ---------- */
-  setStatus('idle', `${S.saved} ${saved}`);
+  showStatus();
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
