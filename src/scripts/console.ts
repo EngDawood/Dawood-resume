@@ -1,6 +1,7 @@
 // Live MCP console: calls Dawood's public MCP servers from the visitor's browser.
 import { McpClient } from './mcp';
 import { highlightJson, interleave } from './highlight';
+import { jobUrl, saudiJobUrl } from './job-url.mjs';
 
 type Author = string | { fullname?: string; name?: string; username?: string };
 type Paper = { title: string; authors?: Author[]; published_date?: string; source: string; url?: string; pdf_url?: string };
@@ -10,10 +11,12 @@ type Story = { title: string; style: string; preview_url: string };
 const PAPERS = new McpClient('https://paper-search-mcp.engdawood.com/mcp', false);
 const STORY = new McpClient('https://storyset-mcp.engdawood.com/mcp', true);
 const JOBS = new McpClient('https://jobs.engdawood.com/mcp', false);
-type Tab = 'papers' | 'storyset' | 'jobs' | 'downloader';
-type Job = { title: string; company?: string | null; location?: string | null; deadline?: string | null; source?: string; source_url?: string | null };
-const HOSTS: Record<Tab, string> = { papers: 'paper-search-mcp.engdawood.com', storyset: 'storyset-mcp.engdawood.com', jobs: 'jobs.engdawood.com', downloader: 'dl.engdawood.com' };
-const REPOS: Record<Tab, string> = { papers: 'https://github.com/EngDawood/paper-search-mcp-server', storyset: 'https://github.com/EngDawood/MCP-STORYSET', jobs: 'https://t.me/hr_yemen', downloader: 'https://github.com/EngDawood/download-media' };
+const SAUDI = new McpClient('https://saudi-jobs.engdawood.com/mcp', false);
+type Tab = 'papers' | 'storyset' | 'jobs' | 'saudi' | 'downloader';
+type JobRow = { title: string; href: string; company?: string | null; place?: string | null; deadline?: string | null; source?: string };
+const HOSTS: Record<Tab, string> = { papers: 'paper-search-mcp.engdawood.com', storyset: 'storyset-mcp.engdawood.com', jobs: 'jobs.engdawood.com', saudi: 'saudi-jobs.engdawood.com', downloader: 'dl.engdawood.com' };
+/** Empty: no public code. */
+const REPOS: Record<Tab, string> = { papers: 'https://github.com/EngDawood/paper-search-mcp-server', storyset: 'https://github.com/EngDawood/MCP-STORYSET', jobs: '', saudi: '', downloader: 'https://github.com/EngDawood/download-media' };
 
 // Sources disagree on author shape: OpenReview sometimes sends {fullname, username} objects.
 const authorName = (a: Author) => (typeof a === 'string' ? a : a?.fullname || a?.name || a?.username?.replace(/^~|\d+$/g, '').replace(/_/g, ' ') || '');
@@ -55,9 +58,14 @@ export function initConsole() {
     const key = t.dataset.tab as Tab;
     host.textContent = HOSTS[key];
     repo.href = REPOS[key];
+    repo.hidden = !REPOS[key];
+    root.querySelectorAll<HTMLElement>('[data-site]').forEach((a) => { a.hidden = a.dataset.site !== key; });
     if (focus) t.focus();
+    // On phones the tabs scroll sideways: bring the chosen one into view without moving the page
+    const row = t.parentElement!;
+    row.scrollBy({ left: t.getBoundingClientRect().left + t.offsetWidth / 2 - row.getBoundingClientRect().left - row.clientWidth / 2, behavior: 'smooth' });
     if (key === 'storyset' && !storyLoaded) { storyLoaded = true; runStory(storyInput.value); }
-    if (key === 'jobs' && !jobsLoaded) { jobsLoaded = true; runJobs(jobsInput.value); }
+    if (key === 'jobs' || key === 'saudi') openJobs[key]();
     if (key === 'downloader') setStatus('idle', S.dlNote);
   };
   tabs.forEach((t, i) => {
@@ -204,41 +212,54 @@ export function initConsole() {
     } finally { busyStory = false; }
   }));
 
-  /* ---------- jobs ---------- */
-  const jForm = root.querySelector<HTMLFormElement>('[data-form="jobs"]')!;
-  const jobsInput = jForm.querySelector<HTMLInputElement>('input')!;
-  const jReq = root.querySelector<HTMLElement>('#panel-jobs [data-req]')!;
-  const jResults = root.querySelector<HTMLElement>('[data-jobs-results]')!;
-  const jTotal = root.querySelector<HTMLElement>('[data-jobs-total]')!;
-  let jobsLoaded = false, busyJobs = false;
+  /* ---------- jobs: one panel per country ---------- */
+  const locale = document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US';
+  const jobsPanel = (key: 'jobs' | 'saudi', client: McpClient, read: (result: any) => { total: number; jobs: JobRow[] }) => {
+    const panel = root.querySelector<HTMLElement>(`#panel-${key}`)!;
+    const form = panel.querySelector<HTMLFormElement>('form')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const list = panel.querySelector<HTMLElement>('[data-jobs-results]')!;
+    let loaded = false, busy = false;
 
-  async function runJobs(query: string) {
-    query = query.trim();
-    if (!query || busyJobs) return;
-    busyJobs = true;
-    const args = { query, limit: 6 };
-    jReq.innerHTML = highlightJson(JOBS.describe('search_jobs', args));
-    root.querySelector('#panel-jobs')!.classList.add('busy');
-    setStatus('busy', S.loading);
-    try {
-      const { result, ms } = await JOBS.call<{ jobs: Job[]; meta?: { total?: number } }>('search_jobs', args);
-      const jobs = result.jobs || [];
-      jTotal.textContent = (result.meta?.total ?? jobs.length).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US');
-      if (!jobs.length) jResults.replaceChildren(el('li', { className: 'r-empty' }, S.empty));
-      else jResults.replaceChildren(...jobs.map((j) => el('li', {},
-        el('a', { className: 'r-title', href: j.source_url || '#', target: '_blank', rel: 'noopener', dir: 'auto' }, j.title),
-        el('span', { className: 'r-meta', dir: 'auto' }, [j.company, j.location, j.deadline && `${S.deadline} ${j.deadline}`].filter(Boolean).join(' · ')),
-        el('span', { className: 'r-src', dir: 'ltr' }, j.source || ''))));
-      setStatus('ok', `${S.live} ${fmtSec(ms)}`);
-    } catch {
-      setStatus('fail', S.failed);
-    } finally {
-      busyJobs = false;
-      root.querySelector('#panel-jobs')!.classList.remove('busy');
+    async function run(query: string) {
+      query = query.trim();
+      if (!query || busy) return;
+      busy = true;
+      const args = { query, limit: 6 };
+      panel.querySelector('[data-req]')!.innerHTML = highlightJson(client.describe('search_jobs', args));
+      panel.classList.add('busy');
+      setStatus('busy', S.loading);
+      try {
+        const { result, ms } = await client.call('search_jobs', args);
+        const { total, jobs } = read(result);
+        panel.querySelector('[data-jobs-total]')!.textContent = total.toLocaleString(locale);
+        if (!jobs.length) list.replaceChildren(el('li', { className: 'r-empty' }, S.empty));
+        else list.replaceChildren(...jobs.map((j) => el('li', {},
+          el('a', { className: 'r-title', href: j.href, target: '_blank', rel: 'noopener', dir: 'auto' }, j.title),
+          el('span', { className: 'r-meta', dir: 'auto' }, [j.company, j.place, j.deadline && `${S.deadline} ${j.deadline}`].filter(Boolean).join(' · ')),
+          ...(j.source ? [el('span', { className: 'r-src', dir: 'ltr' }, j.source)] : []))));
+        setStatus('ok', `${S.live} ${fmtSec(ms)}`);
+      } catch {
+        setStatus('fail', S.failed);
+      } finally {
+        busy = false;
+        panel.classList.remove('busy');
+      }
     }
-  }
-  jForm.addEventListener('submit', (e) => { e.preventDefault(); runJobs(jobsInput.value); });
-  jForm.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => { jobsInput.value = b.dataset.q!; runJobs(b.dataset.q!); }));
+    form.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
+    form.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.q!; run(b.dataset.q!); }));
+    return () => { if (!loaded) { loaded = true; run(input.value); } };
+  };
+  const openJobs = {
+    jobs: jobsPanel('jobs', JOBS, (r) => ({
+      total: r.meta?.total ?? r.jobs.length,
+      jobs: r.jobs.map((j: any) => ({ title: j.title, company: j.company, place: j.location, deadline: j.deadline, source: j.source, href: jobUrl(j.id) })),
+    })),
+    saudi: jobsPanel('saudi', SAUDI, (r) => ({
+      total: r.total ?? r.jobs.length,
+      jobs: r.jobs.map((j: any) => ({ title: j.title, company: j.company, place: j.city, href: saudiJobUrl(j.id, document.documentElement.lang) })),
+    })),
+  };
 
   /* ---------- first live call when the console comes into view ---------- */
   setStatus('idle', `${S.saved} ${saved}`);

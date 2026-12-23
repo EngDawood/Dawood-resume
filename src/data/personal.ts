@@ -34,6 +34,7 @@ export const p = {
       papers: { ar: 'البحث في الأوراق العلمية', en: 'Search papers' },
       storyset: { ar: 'رسومات Storyset', en: 'Storyset illustrations' },
       jobs: { ar: 'وظائف اليمن', en: 'Yemen jobs' },
+      saudi: { ar: 'وظائف السعودية', en: 'Saudi jobs' },
       downloader: { ar: 'تحميل الوسائط', en: 'Media downloader' },
     },
     run: { ar: 'بحث', en: 'Search' },
@@ -59,6 +60,10 @@ export const p = {
     recolorFailed: { ar: 'تعذّر الوصول إلى الخادم لإعادة التلوين، حاول بعد قليل.', en: 'Could not reach the server to recolor. Try again shortly.' },
     empty: { ar: 'لا نتائج لهذا البحث، جرّب كلمة أخرى.', en: 'No results for this search. Try another word.' },
     source: { ar: 'الكود المصدري', en: 'Source code' },
+    sites: {
+      jobs: { ar: 'كل الوظائف في الموقع', en: 'All jobs on the website' },
+      downloader: { ar: 'موقع البوت', en: 'Bot website' },
+    },
     swatches: { ar: 'اختر لونًا', en: 'Pick a color' },
   },
   numbers: {

@@ -22,6 +22,7 @@ Single column, real text, semantic headings, links printed as readable URLs, set
 The hero is a working console that calls Dawood's public MCP servers straight from the visitor's browser:
 
 - **Search papers:** `search_papers` on [paper-search-mcp.engdawood.com](https://github.com/EngDawood/paper-search-mcp-server), showing the exact JSON-RPC request, each source's real response time and the results.
+- **Yemen and Saudi jobs:** `search_jobs` on [jobs.engdawood.com](https://jobs.engdawood.com) and [saudi-jobs.engdawood.com](https://saudi-jobs.engdawood.com). Each result opens the job's page there, not the site that first posted it, with `utm_source=resume`.
 - **Storyset illustrations:** `search`, then `extract_palette` + `recolor_svg` on [storyset-mcp.engdawood.com](https://github.com/EngDawood/MCP-STORYSET) to recolor an illustration live.
 
 `src/scripts/mcp.ts` is a small Streamable HTTP client (works with stateless and session servers). The page is first rendered with the last real responses (`src/data/demo.json`, captured by `scripts/fetch-demo.mjs` at build time), so the console is never empty and falls back gracefully if a server is unreachable.

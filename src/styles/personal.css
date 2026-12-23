@@ -136,6 +136,7 @@ html[lang="ar"] .name { font-size: clamp(44px, 5.2vw, 84px); line-height: 1.28; 
 .c-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .c-tabs { display: flex; gap: 4px; padding: 3px; background: var(--surface-2); border-radius: 999px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .c-tabs::-webkit-scrollbar { display: none; }
+@media (min-width: 621px) { .c-tabs { flex-wrap: wrap; border-radius: 19px; } }
 .c-note { margin: 0 0 4px; font-size: 14px; color: var(--muted); line-height: 1.6; }
 .c-platforms { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .c-platforms li { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; }
@@ -185,7 +186,7 @@ html[lang="ar"] .name { font-size: clamp(44px, 5.2vw, 84px); line-height: 1.28; 
 .c-results li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--line); }
 .c-results li:first-child { border-top: 0; padding-top: 2px; }
 .r-title { grid-column: 1; font-size: 14px; font-weight: 600; line-height: 1.4; text-align: start; }
-.r-title:hover { color: var(--accent); }
+a.r-title:hover { color: var(--accent); }
 .r-meta { grid-column: 1; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .r-src { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
 .r-empty { color: var(--muted); font-size: 14px; display: block !important; }
@@ -193,6 +194,7 @@ html[lang="ar"] .name { font-size: clamp(44px, 5.2vw, 84px); line-height: 1.28; 
 .c-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
 [data-state="ok"] .c-status { color: var(--ok); }
 [data-state="fail"] .c-status { color: var(--err); }
+.c-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .c-src { color: var(--muted); border-bottom: 1px solid var(--line-2); }
 .c-src:hover { color: var(--fg); }
 
