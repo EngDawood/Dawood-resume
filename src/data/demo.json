@@ -274,5 +274,54 @@
       "CapCut",
       "SnackVideo"
     ]
+  },
+  "saudi": {
+    "query": "engineer",
+    "ms": 0,
+    "total": 667,
+    "jobs": [
+      {
+        "title": "شركة سابك توفر وظائف أمنية وهندسية لحملة الثانوية فأعلى في الجبيل",
+        "company": "سابك",
+        "location": "Jubail",
+        "source": "jadarat.news",
+        "url": "https://www.linkedin.com/jobs/search/?f_C=165806&geoId=100459316"
+      },
+      {
+        "title": "مجموعة الفنار تعلن عن فرص عمل لحملة الثانوية العامة فما فوق في مناطق متعددة بالمملكة",
+        "company": "مجموعة الفنار",
+        "location": "",
+        "source": "jadarat.news",
+        "url": "https://jobs.alfanar.com/alfanar/go/All-Openings/4442101"
+      },
+      {
+        "title": "شركة أكوا باور تعلن عن فرص عمل متنوعة لحملة الدبلوم فما فوق في عدة مناطق بالمملكة",
+        "company": "أكوا باور",
+        "location": "",
+        "source": "jadarat.news",
+        "url": "https://www.linkedin.com/jobs/search/?f_C=402762&geoId=100459316"
+      },
+      {
+        "title": "منصة سلة تعلن عن وظائف شاغرة لحملة البكالوريوس في عدة تخصصات",
+        "company": "منصة سلة",
+        "location": "",
+        "source": "jadarat.news",
+        "url": "https://www.linkedin.com/jobs/search/?f_C=18652636&geoId=100459316"
+      },
+      {
+        "title": "مجموعة سدر تعلن عن وظائف متنوعة لمختلف المؤهلات في الجبيل",
+        "company": "مجموعة سدر",
+        "location": "Jubail",
+        "source": "jadarat.news",
+        "url": "https://jobs.seder.sa"
+      },
+      {
+        "title": "شركة السعودية للخرسانة تعلن عن وظائف شاغرة في عدة مناطق بالمملكة",
+        "company": "السعودية للخرسانة",
+        "location": "",
+        "source": "jadarat.news",
+        "url": "https://saudireadymix.com/ar/join-us/"
+      }
+    ]
   }
 }

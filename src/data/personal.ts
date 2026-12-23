@@ -34,6 +34,7 @@ export const p = {
       papers: { ar: 'البحث في الأوراق العلمية', en: 'Search papers' },
       storyset: { ar: 'رسومات Storyset', en: 'Storyset illustrations' },
       jobs: { ar: 'وظائف اليمن', en: 'Yemen jobs' },
+      saudi: { ar: 'وظائف السعودية', en: 'Saudi jobs' },
       downloader: { ar: 'تحميل الوسائط', en: 'Media downloader' },
     },
     run: { ar: 'بحث', en: 'Search' },
