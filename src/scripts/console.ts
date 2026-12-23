@@ -12,7 +12,7 @@ const STORY = new McpClient('https://storyset-mcp.engdawood.com/mcp', true);
 const JOBS = new McpClient('https://jobs.engdawood.com/mcp', false);
 const SAUDI = new McpClient('https://mcp.saudi-jobs.engdawood.com/mcp', false);
 type Tab = 'papers' | 'storyset' | 'jobs' | 'saudi' | 'downloader';
-type Job = { title: string; company?: string | null; location?: string | null; deadline?: string | null; source?: string; source_url?: string | null };
+type Job = { id?: string; title: string; company?: string | null; location?: string | null; deadline?: string | null; source?: string; source_url?: string | null };
 const HOSTS: Record<Tab, string> = { papers: 'paper-search-mcp.engdawood.com', storyset: 'storyset-mcp.engdawood.com', jobs: 'jobs.engdawood.com', saudi: 'mcp.saudi-jobs.engdawood.com', downloader: 'dl.engdawood.com' };
 const REPOS: Record<Tab, string> = { papers: 'https://github.com/EngDawood/paper-search-mcp-server', storyset: 'https://github.com/EngDawood/MCP-STORYSET', jobs: 'https://t.me/hr_yemen', saudi: 'https://github.com/EngDawood/Saudi-jobs', downloader: 'https://github.com/EngDawood/download-media' };
 
@@ -228,7 +228,7 @@ export function initConsole() {
       jTotal.textContent = (result.meta?.total ?? jobs.length).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US');
       if (!jobs.length) jResults.replaceChildren(el('li', { className: 'r-empty' }, S.empty));
       else jResults.replaceChildren(...jobs.map((j) => el('li', {},
-        el('a', { className: 'r-title', href: j.source_url || '#', target: '_blank', rel: 'noopener', dir: 'auto' }, j.title),
+        el('a', { className: 'r-title', href: j.id ? `https://jobs.engdawood.com/jobs/${encodeURIComponent(j.id)}` : (j.source_url || '#'), target: '_blank', rel: 'noopener', dir: 'auto' }, j.title),
         el('span', { className: 'r-meta', dir: 'auto' }, [j.company, j.location, j.deadline && `${S.deadline} ${j.deadline}`].filter(Boolean).join(' · ')),
         el('span', { className: 'r-src', dir: 'ltr' }, j.source || ''))));
       setStatus('ok', `${S.live} ${fmtSec(ms)}`);

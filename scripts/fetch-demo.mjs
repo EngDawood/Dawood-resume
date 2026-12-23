@@ -36,7 +36,7 @@ try {
   const { result, ms } = await s.call('search_jobs', { query, limit: 6 });
   demo.jobs = {
     query, ms, total: result.meta?.total ?? result.jobs.length,
-    jobs: result.jobs.map(({ title, company, location, deadline, source, source_url }) => ({ title, company: company || '', location: location || '', deadline: deadline || '', source: source || '', url: source_url || '' })),
+    jobs: result.jobs.map(({ id, title, company, location, deadline, source, source_url }) => ({ title, company: company || '', location: location || '', deadline: deadline || '', source: source || '', url: id ? `https://jobs.engdawood.com/jobs/${encodeURIComponent(id)}` : (source_url || '') })),
   };
   console.log(`[demo] jobs: ${demo.jobs.jobs.length} in ${ms}ms`);
 } catch (e) { console.warn('[demo] jobs failed, keeping last capture:', e.message); }
