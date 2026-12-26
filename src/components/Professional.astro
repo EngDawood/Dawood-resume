@@ -1,4 +1,5 @@
 ---
+import Analytics from './Analytics.astro';
 // ATS-friendly resume: one column, semantic headings, real text (no images of text),
 // links printed as readable URLs, A4 print stylesheet. Language comes from the URL only.
 import {
@@ -62,6 +63,7 @@ const jsonld = {
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <Analytics />
 </head>
 <body class="pro">
   <nav class="bar" aria-label={L === 'ar' ? 'أدوات' : 'Tools'}>
