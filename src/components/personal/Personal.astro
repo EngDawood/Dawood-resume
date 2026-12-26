@@ -1,4 +1,5 @@
 ---
+import Analytics from '../Analytics.astro';
 import { type Lang, profile, projects, experience, live } from '../../data/resume';
 import { p, signatures, cardVisual, cardOrder, tech } from '../../data/personal';
 import demo from '../../data/demo.json';
@@ -58,6 +59,7 @@ const nameWords = profile.name[L].split(' ');
       d.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     })();
   </script>
+  <Analytics />
 </head>
 <body class="per">
   <a class="skip" href="#work">{p.nav.work[L]}</a>

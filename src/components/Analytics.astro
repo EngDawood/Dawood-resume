@@ -1,0 +1,6 @@
+---
+// Vercel Web Analytics. Its script exists only on Vercel, so other builds (GitHub Pages) leave it out.
+import VercelAnalytics from '@vercel/analytics/astro';
+const onVercel = Boolean(process.env.VERCEL);
+---
+{onVercel && <VercelAnalytics />}
