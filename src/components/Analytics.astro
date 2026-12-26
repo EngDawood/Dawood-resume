@@ -1,6 +1,7 @@
 ---
-// Vercel Web Analytics. Its script exists only on Vercel, so other builds (GitHub Pages) leave it out.
+// Vercel Web Analytics and Speed Insights. Their scripts exist only on Vercel, so other builds (GitHub Pages) leave them out.
 import VercelAnalytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
 const onVercel = Boolean(process.env.VERCEL);
 ---
-{onVercel && <VercelAnalytics />}
+{onVercel && <><VercelAnalytics /><SpeedInsights /></>}
